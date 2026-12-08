@@ -13,6 +13,13 @@
 
 ## News
 
+# eiCompare 3.0.7
+
+## New features
+
+* `ei_iter()` gains a `ci_method` argument for the district-level intervals: `"hdi"` (the default and the previous behavior), `"percentile"` (equal-tailed quantiles of the `ei` simulations), or `"normal"` (estimate plus or minus the normal critical value times the reported standard error).
+* The `ei_iter()` help file explains how each interval is computed and notes that all three reflect uncertainty under King's EI model, so they can be narrower than the true uncertainty when the data are weakly identified (few precincts with a large minority share).
+
 # eiCompare 3.0.6
 
 ## Bug fixes and improvements
