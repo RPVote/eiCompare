@@ -1,7 +1,7 @@
 Package: eiCompare
 Type: Package
 Title: Compares Different Ecological Inference Methods
-Version: 3.0.6
+Version: 3.0.7
 Authors@R: 
     c(person(given = "Loren",
              family = "Collingwood",
@@ -47,7 +47,7 @@ Imports: bayestestR, coda, data.table, doSNOW,
 NeedsCompilation: no
 Suggests: knitr, plyr, rmarkdown, reshape2, RColorBrewer,
         RJSONIO, testthat, tigris
-RoxygenNote: 7.3.2
+RoxygenNote: 7.3.3
 Encoding: UTF-8
 VignetteBuilder: knitr
 LazyData: true

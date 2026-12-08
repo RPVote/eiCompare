@@ -38,8 +38,23 @@
 #' @param n_cores The number of cores to use in parallel computation. Defaulted to NULL, in which case parallel::detectCores() - 1 is used
 #' @param verbose A boolean indicating whether to print out status messages.
 #' @param plot_path A string to specify plot save location. If NULL, plot is not saved
-#' @param CI  Numeric. Confidence interval level (default = 0.95). Specifies the
-#'   interval width for calculation with bayestestR package.
+#' @param CI  Numeric. Confidence interval level (default = 0.95).
+#' @param ci_method Character. How the interval for each district-level
+#'   estimate is computed from the \code{ei} simulations of the district
+#'   aggregate (\code{ei::eiread(..., "aggs")}, about 100 draws per estimate):
+#'   \describe{
+#'     \item{\code{"hdi"}}{(default) the highest-density interval, computed
+#'       with \code{bayestestR::ci(method = "HDI")}.}
+#'     \item{\code{"percentile"}}{the equal-tailed interval: the
+#'       \eqn{(1 - CI)/2} and \eqn{(1 + CI)/2} quantiles of the draws.}
+#'     \item{\code{"normal"}}{the estimate plus or minus
+#'       \eqn{z_{(1 + CI)/2}} times its standard error (the \code{sd} column,
+#'       the standard deviation of the draws).}
+#'   }
+#'   All three summarize the same simulations, so they are usually similar.
+#'   They reflect uncertainty under King's EI model; in weakly identified data
+#'   (few precincts with a large minority share), all three can be narrower
+#'   than the true uncertainty.
 #' @param ... Additional arguments passed directly to ei::ei()
 #'
 #' @return If eiCompare_class = TRUE, an object of class eiCompare is returned.
@@ -78,7 +93,9 @@ ei_iter <- function(data,
                     verbose = FALSE,
                     plot_path = NULL,
                     CI = .95,
+                    ci_method = c("hdi", "percentile", "normal"),
                     ...) {
+  ci_method <- match.arg(ci_method)
   # Preparation for parallel processing if user specifies parallelization
   if (par_compute) {
     # Detect the number of cores you have
@@ -385,14 +402,26 @@ ei_iter <- function(data,
       # Get estimates
       aggs <- ei::eiread(ei_object, "aggs")[, 1]
 
-      # Both CIs
-      suppressMessages({
-        suppressWarnings({
-          cis <- bayestestR::ci(aggs, ci = CI, method = "HDI")
+      # Interval for the district estimate (see ci_method)
+      if (ci_method == "hdi") {
+        suppressMessages({
+          suppressWarnings({
+            cis <- bayestestR::ci(aggs, ci = CI, method = "HDI")
+          })
         })
-      })
-      ci_lowers <- append(ci_lowers, cis$CI_low)
-      ci_uppers <- append(ci_uppers, cis$CI_high)
+        ci_lo <- cis$CI_low
+        ci_hi <- cis$CI_high
+      } else if (ci_method == "percentile") {
+        q <- stats::quantile(aggs, c((1 - CI) / 2, (1 + CI) / 2), na.rm = TRUE, names = FALSE)
+        ci_lo <- q[1]
+        ci_hi <- q[2]
+      } else {
+        z <- stats::qnorm((1 + CI) / 2)
+        ci_lo <- mean(aggs, na.rm = TRUE) - z * stats::sd(aggs, na.rm = TRUE)
+        ci_hi <- mean(aggs, na.rm = TRUE) + z * stats::sd(aggs, na.rm = TRUE)
+      }
+      ci_lowers <- append(ci_lowers, ci_lo)
+      ci_uppers <- append(ci_uppers, ci_hi)
 
       # Mean
       mean <- mean(aggs, na.rm = TRUE)

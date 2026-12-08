@@ -20,6 +20,7 @@ ei_iter(
   verbose = FALSE,
   plot_path = NULL,
   CI = 0.95,
+  ci_method = c("hdi", "percentile", "normal"),
   ...
 )
 }
@@ -59,8 +60,24 @@ tomography plots}
 
 \item{plot_path}{A string to specify plot save location. If NULL, plot is not saved}
 
-\item{CI}{Numeric. Confidence interval level (default = 0.95). Specifies the
-interval width for calculation with bayestestR package.}
+\item{CI}{Numeric. Confidence interval level (default = 0.95).}
+
+\item{ci_method}{Character. How the interval for each district-level
+estimate is computed from the \code{ei} simulations of the district
+aggregate (\code{ei::eiread(..., "aggs")}, about 100 draws per estimate):
+\describe{
+  \item{\code{"hdi"}}{(default) the highest-density interval, computed
+    with \code{bayestestR::ci(method = "HDI")}.}
+  \item{\code{"percentile"}}{the equal-tailed interval: the
+    \eqn{(1 - CI)/2} and \eqn{(1 + CI)/2} quantiles of the draws.}
+  \item{\code{"normal"}}{the estimate plus or minus
+    \eqn{z_{(1 + CI)/2}} times its standard error (the \code{sd} column,
+    the standard deviation of the draws).}
+}
+All three summarize the same simulations, so they are usually similar.
+They reflect uncertainty under King's EI model; in weakly identified data
+(few precincts with a large minority share), all three can be narrower
+than the true uncertainty.}
 
 \item{...}{Additional arguments passed directly to ei::ei()}
 }
