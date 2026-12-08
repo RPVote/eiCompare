@@ -7,6 +7,17 @@
   quantiles of the `ei` simulations), or `"normal"` (estimate plus or minus
   the normal critical value times the reported standard error).
 
+## Documentation and tests
+
+* The `ei_iter()` help file explains how each interval is computed from the
+  roughly 100 `ei` simulations of the district estimate, and notes that all
+  three reflect uncertainty under King's EI model, so they can be narrower
+  than the true uncertainty when the data are weakly identified (few precincts
+  with a large minority share).
+* New tests check that all three interval types contain the point estimate,
+  that the normal interval equals the estimate plus or minus the critical value
+  times the standard error, and that an invalid `ci_method` is rejected.
+
 # eiCompare 3.0.6
 
 ## Bug fixes and improvements
