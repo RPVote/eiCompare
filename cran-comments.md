@@ -17,12 +17,15 @@ reached. This version addresses that:
 0 errors | 0 warnings | 1 note
 
 * New submission / package was archived on CRAN (explained above).
+* Possibly misspelled words in DESCRIPTION: "Imai" is an author surname and
+  "et al." is the standard citation abbreviation.
 
 The superseded `doSNOW` dependency has been replaced with `doParallel`.
 
 ## Test environments
 
-* local macOS (aarch64-apple-darwin), R release
+* local macOS (aarch64-apple-darwin), R 4.4.2: 0 errors | 0 warnings | 1 note
+* win-builder, R-devel (2026-12-09 r91045 ucrt): 0 errors | 0 warnings | 1 note
 
 ## Reverse dependencies
 
