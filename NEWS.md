@@ -7,6 +7,22 @@
   quantiles of the `ei` simulations), or `"normal"` (estimate plus or minus
   the normal critical value times the reported standard error).
 
+## CRAN resubmission
+
+* `latlong2fips()` now fails gracefully when the FCC API (geo.fcc.gov) cannot be
+  reached: it returns `NA` for that row with an informative message instead of
+  an error. It also returns `NA` with a message, rather than an error, when
+  `RJSONIO` is not installed.
+* Removed the unused `tigris` package from Suggests.
+* The parallel back end of `ei_iter()` and `ei_rxc()` (`par_compute = TRUE`)
+  now uses `doParallel` instead of the superseded `doSNOW`. Results are
+  identical; parallel runs no longer show a progress bar (sequential runs
+  still do).
+* `ei_iter()` no longer uses the deprecated `purrr::lift()`, so it no longer
+  prints a purrr deprecation warning; `purrr` is no longer a dependency.
+* Package documentation uses `"_PACKAGE"` in place of the deprecated
+  `@docType package`.
+
 ## Documentation and tests
 
 * The `ei_iter()` help file explains how each interval is computed from the

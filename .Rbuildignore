@@ -10,3 +10,6 @@
 ^CODE_OF_CONDUCT\.md$
 ^CONTRIBUTING\.md$
 ^CRAN-SUBMISSION$
+^cran-comments\.md$
+^eiCompare\.Rcheck$
+^.*\.tar\.gz$

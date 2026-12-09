@@ -46,7 +46,7 @@
 #' @export
 #'
 #' @importFrom mcmcse mcse.mat mcse.q.mat
-#' @importFrom doSNOW registerDoSNOW
+#' @importFrom doParallel registerDoParallel
 #' @importFrom stats sd
 #' @importFrom foreach getDoParWorkers %dopar% %do%
 #' @importFrom parallel makeCluster stopCluster
@@ -141,7 +141,7 @@ ei_rxc <- function(data,
       }
 
       # Register parallel processing cluster
-      doSNOW::registerDoSNOW(clust)
+      doParallel::registerDoParallel(clust)
 
       # Check to make sure that cores are set up correctly
       foreach::getDoParWorkers()
@@ -155,14 +155,11 @@ ei_rxc <- function(data,
       max = n_chains,
       style = 3
     )
-    progress <- function(n) setTxtProgressBar(pb, n)
-    opts <- list(progress = progress)
 
     md_mcmc <- foreach::foreach(
       chain = seq_len(n_chains),
       .inorder = TRUE,
-      .packages = c("ei"),
-      .options.snow = opts
+      .packages = c("ei")
     ) %myinfix% {
       # Bayes model estimation
       suppressWarnings(

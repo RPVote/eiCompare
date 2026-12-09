@@ -95,7 +95,6 @@ NULL
 #'
 #' @name eiCompare-package
 #' @aliases eiCompare-package eiCompare
-#' @docType package
 #' @author Loren Collingwood
 #'
 #' Maintainer: Loren Collingwood <lcollingwood@@unm.edu>
@@ -104,4 +103,4 @@ NULL
 #' Michael Kellerman. eiPack: Ecological Inference and Higher-Dimension Data
 #' Management
 #' @keywords package
-NULL
+"_PACKAGE"

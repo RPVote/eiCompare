@@ -61,11 +61,10 @@
 #' Otherwise, a dataframe is returned that matches the formatting of ei_est_gen
 #' output.
 #'
-#' @importFrom doSNOW registerDoSNOW
+#' @importFrom doParallel registerDoParallel
 #' @importFrom foreach getDoParWorkers %dopar% %do%
 #' @importFrom parallel makeCluster stopCluster
 #' @importFrom bayestestR ci
-#' @importFrom purrr lift
 #' @importFrom utils capture.output setTxtProgressBar
 #'
 #' @author Loren Collingwood <lcollingwood@@unm.edu>
@@ -115,7 +114,7 @@ ei_iter <- function(data,
     }
 
     # Register parallel processing cluster
-    doSNOW::registerDoSNOW(clust)
+    doParallel::registerDoParallel(clust)
 
     # Check to make sure that cores are set up correctly
     foreach::getDoParWorkers()
@@ -168,15 +167,12 @@ ei_iter <- function(data,
     max = n_iters,
     style = 3
   )
-  progress <- function(n) setTxtProgressBar(pb, n)
-  opts <- list(progress = progress)
 
   # Loop through each 2x2 ei
   ei_results <- foreach::foreach(
     i = seq_len(n_iters),
     .inorder = TRUE,
-    .packages = c("ei", "stats", "utils", "mvtnorm"),
-    .options.snow = opts
+    .packages = c("ei", "stats", "utils", "mvtnorm")
   ) %myinfix% {
     cand <- race_cand_pairs[i, "cand"]
     race <- race_cand_pairs[i, "race"]
@@ -207,14 +203,16 @@ ei_iter <- function(data,
           utils::capture.output({
             ei_out <-
               suppressMessages(
-                purrr::lift(ei::ei)(
-                  data = data,
-                  formula = formula,
-                  total = totals_col,
-                  erho = erhos[ii],
-                  simulate = TRUE,
+                do.call(ei::ei, c(
+                  list(
+                    data = data,
+                    formula = formula,
+                    total = totals_col,
+                    erho = erhos[ii],
+                    simulate = TRUE
+                  ),
                   args_pass
-                )
+                ))
               )
           })
           break

@@ -7,34 +7,43 @@
 #' @param latitude Numeric. Latitude coordinate.
 #' @param longitude Numeric. Longitude coordinate.
 #' @param number Numeric. Usually part of a loop index counter
-#' @return Character string 15-digit FIPS code corresponding to Lat/Long entry
+#' @return A data frame with columns \code{row_id} and \code{FIP} (the
+#'   15-digit FIPS code). If the FCC API cannot be reached or returns no
+#'   block, \code{FIP} is \code{NA} and a message explains why.
 #' @author Loren Collingwood <lcollingwood@@unm.edu>
 #' @references https://geo.fcc.gov/api/census/block/
 #'
 #' @export latlong2fips
 latlong2fips <- function(latitude, longitude, number) {
-  message("Communicating with geo.fcc.gov...\n")
-  url <- paste("https://geo.fcc.gov/api/census/block/find?latitude=", latitude, "&longitude=", longitude, "&showall=true&format=json", sep = "")
-  url <- sprintf(url, latitude, longitude)
-
-  if (requireNamespace("RJSONIO", quietly = TRUE)) {
-    json <- RJSONIO::fromJSON(url)
-  } else {
-    message("This utility requires RJSONIO. Please install and re-run.")
+  failed <- data.frame(row_id = number, FIP = NA_character_, stringsAsFactors = FALSE)
+  if (!requireNamespace("RJSONIO", quietly = TRUE)) {
+    message("latlong2fips() requires the RJSONIO package. Please install it and re-run.")
+    return(failed)
   }
-
-  if (length("json$Block$FIPS") == 0 | is.null(json$Block$FIPS)) { # error here
-    message(paste("Probably Bad LAT/LONG Coordinate. Couldn't calculate.\nRow:", number, sep = " "))
-    return(data.frame(row_id = number, FIP = NA, stringsAsFactors = F))
-  } else {
-    if (json$status == "OK") {
-      number <- number
-    } else {
-      number <- "CONVERGE-FAIL"
-    }
-    return(data.frame(
-      row_id = number, FIP = as.character(json$Block["FIPS"]),
-      stringsAsFactors = F
-    ))
+  message("Communicating with geo.fcc.gov...")
+  url <- paste0(
+    "https://geo.fcc.gov/api/census/block/find?latitude=", latitude,
+    "&longitude=", longitude, "&showall=true&format=json"
+  )
+  # fail gracefully (message and NA) when the FCC API is unavailable
+  json <- tryCatch(
+    RJSONIO::fromJSON(url),
+    error = function(e) NULL,
+    warning = function(w) NULL
+  )
+  if (is.null(json)) {
+    message("Could not reach the FCC API (geo.fcc.gov). Check your internet connection. Returning NA for row ", number, ".")
+    return(failed)
   }
+  if (is.null(json$Block$FIPS) || length(json$Block$FIPS) == 0) {
+    message("Probably a bad latitude/longitude coordinate. Couldn't calculate.\nRow: ", number)
+    return(failed)
+  }
+  if (!identical(json$status, "OK")) {
+    number <- "CONVERGE-FAIL"
+  }
+  data.frame(
+    row_id = number, FIP = as.character(json$Block[["FIPS"]]),
+    stringsAsFactors = FALSE
+  )
 }

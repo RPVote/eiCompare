@@ -14,7 +14,9 @@ latlong2fips(latitude, longitude, number)
 \item{number}{Numeric. Usually part of a loop index counter}
 }
 \value{
-Character string 15-digit FIPS code corresponding to Lat/Long entry
+A data frame with columns \code{row_id} and \code{FIP} (the
+  15-digit FIPS code). If the FCC API cannot be reached or returns no
+  block, \code{FIP} is \code{NA} and a message explains why.
 }
 \description{
 Converts latitude/longitude coordinates to 15-digit FIPS code. Communicates

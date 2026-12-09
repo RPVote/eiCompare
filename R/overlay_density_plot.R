@@ -54,15 +54,12 @@ overlay_density_plot <- function(agg_betas, results_table, race_cols, cand_cols,
     max = length(race),
     style = 3
   )
-  progress <- function(n) setTxtProgressBar(pb, n)
-  opts <- list(progress = progress)
 
   out_all <- foreach::foreach(
     k = 1:length(race),
     .combine = rbind,
     .inorder = TRUE,
-    .packages = c("overlapping", "ggplot2"),
-    .options.snow = opts
+    .packages = c("overlapping", "ggplot2")
   ) %do% {
     # Keep columns for race[k]
     race_comb <- agg_betas[, grep(race[k], colnames(agg_betas))]
