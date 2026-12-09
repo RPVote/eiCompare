@@ -1,3 +1,14 @@
+# eiCompare (development version)
+
+## Bug fixes
+
+* `ei_rxc(diagnostic = TRUE)` now seeds each chain (chain `k` uses
+  `seed + k`). Previously, with `par_compute = TRUE` the parallel workers
+  ignored `seed`, so diagnostic chains differed on every run. Diagnostic
+  chains are now reproducible and identical with or without
+  `par_compute = TRUE`. Sequential diagnostic chains differ from those of
+  earlier versions; `diagnostic = FALSE` results are unchanged.
+
 # eiCompare 3.0.7
 
 ## New features

@@ -22,7 +22,10 @@
 #' credible-interval bounds, defaulted to 0.95
 #' @param eiCompare_class default = TRUE
 #' @param seed A numeric seed value for replicating estimate results across
-#' runs. If NULL, a random seed is chosen. Defaulted to NULL.
+#' runs. If NULL, a random seed is chosen. Defaulted to NULL. When
+#' \code{diagnostic = TRUE}, chain \code{k} is seeded with \code{seed + k}, so
+#' diagnostic chains are reproducible and identical whether or not
+#' \code{par_compute = TRUE}.
 #' @param ret_mcmc Boolean. If true, the full sample chains are returned
 #' @param verbose A boolean indicating whether to print out status messages.
 #' @param diagnostic Boolean. If true, run diagnostic test to assess viability of MCMC
@@ -161,6 +164,10 @@ ei_rxc <- function(data,
       .inorder = TRUE,
       .packages = c("ei")
     ) %myinfix% {
+      # Seed each chain so diagnostic runs are reproducible and parallel
+      # and sequential runs give the same chains
+      set.seed(seed + chain)
+
       # Bayes model estimation
       suppressWarnings(
         md_out <- ei.MD.bayes(

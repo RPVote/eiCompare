@@ -61,7 +61,10 @@ discarded, defaulted to 10000}
 credible-interval bounds, defaulted to 0.95}
 
 \item{seed}{A numeric seed value for replicating estimate results across
-runs. If NULL, a random seed is chosen. Defaulted to NULL.}
+runs. If NULL, a random seed is chosen. Defaulted to NULL. When
+\code{diagnostic = TRUE}, chain \code{k} is seeded with \code{seed + k}, so
+diagnostic chains are reproducible and identical whether or not
+\code{par_compute = TRUE}.}
 
 \item{eiCompare_class}{default = TRUE}
 
