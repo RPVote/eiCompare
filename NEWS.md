@@ -1,5 +1,16 @@
 # eiCompare (development version)
 
+## New features
+
+* New `ei_fastei()` estimates RxC EI with the EM algorithm of the `fastei`
+  package (Ubilla Pavez, Hermosilla and Thraves, 2026,
+  <doi:10.1007/s11222-026-10946-1>). It estimates all race-candidate pairs at
+  once without MCMC, computes standard deviations with a bootstrap over
+  precincts, and returns an `eiCompare` object that works with `summary()`,
+  `plot()` and `rpv_toDF()`. `fastei` is a suggested package.
+* `rpv_normalize()` returns an informative error when passed `ei_fastei()`
+  output, which has no district-level samples.
+
 ## Bug fixes
 
 * `ei_rxc(diagnostic = TRUE)` now seeds each chain (chain `k` uses
