@@ -49,6 +49,10 @@ rpv_normalize <- function(ei_object, cand_cols, race_cols) {
   if (!is.null(ei_object$type) && ei_object$type == "goodman") {
     stop("ei_good() output does not work with rpv_normalize(). Goodman's regression does not produce posterior district-level samples, which are required to compute normalized vote share estimates.")
   }
+  # ei_fastei does not keep the bootstrap draws needed for normalization
+  if (!is.null(ei_object$type) && ei_object$type == "fastei") {
+    stop("ei_fastei() output does not work with rpv_normalize(). It does not produce district-level samples, which are required to compute normalized vote share estimates.")
+  }
   # Make sure all cand_cols are in the ei_object
   canddiff <- setdiff(
     cand_cols,
