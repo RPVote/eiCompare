@@ -13,6 +13,13 @@
 
 ## News
 
+# eiCompare (development version)
+
+## Bug fixes
+
+* `ei_good()` now fits Goodman's regression as weighted least squares of each candidate's share on the group's share, weighted by the precinct totals (`lm(cand ~ race, weights = total)`), and its standard error includes the covariance of the intercept and slope. Earlier versions put the totals into the regression as a second predictor (`glm(cand ~ race + total)`). The new `weight_treat` argument selects the specification: `"standard"` (the default, the new behavior) or `"covariate"` (the earlier behavior, kept so that earlier results can be reproduced). Estimates from `ei_good()` change unless `weight_treat = "covariate"` is set.
+* `ei_rxc(diagnostic = TRUE)` now seeds each chain (chain `k` uses `seed + k`), so diagnostic chains are reproducible and identical with or without `par_compute = TRUE`.
+
 # eiCompare 3.0.7
 
 ## New features
@@ -63,7 +70,7 @@ remotes::install_github('RPVote/eiCompare')
 
 The name `eiCompare` highlights the utility of this package for comparing different ecological inference estimates. The package provides three EI methods:
 
-- **Goodman's Regression** (`ei_good()`) -- A fast, deterministic method based on ecological regression. Useful as a baseline estimate.
+- **Goodman's Regression** (`ei_good()`) -- A fast, deterministic method based on ecological regression, weighted by precinct totals. Useful as a baseline estimate.
 - **Iterative EI** (`ei_iter()`) -- King's (1997) iterative 2x2 ecological inference method with Bayesian estimation.
 - **RxC EI** (`ei_rxc()`) -- Multinomial-Dirichlet model for simultaneous estimation across all race-candidate pairs.
 
