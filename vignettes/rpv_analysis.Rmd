@@ -87,9 +87,13 @@ race_cand_cors(
 
 ## Step 2: Goodman's ecological regression
 
-Goodman's regression is the simplest ecological inference method. It fits a
-linear model for each candidate-race pair and extracts the implied group-level
-vote share from the regression coefficients. It is fast and deterministic but
+Goodman's regression is the simplest ecological inference method. For each
+candidate-race pair it regresses the candidate's vote share on the group's share
+of each precinct, weighting precincts by their totals, and takes the group's
+vote share as the fitted value for a precinct made up entirely of that group
+(intercept plus slope). `weight_treat = "covariate"` reproduces eiCompare 3.0.7
+and earlier, which entered the
+totals as a predictor instead. It is fast and deterministic but
 can produce estimates outside the [0, 1] bound.
 
 As of version 3.0.6, `ei_good()` returns an `eiCompare` class object,
@@ -107,7 +111,7 @@ summary(ei_good_out)
 ```
 
 The summary shows point estimates and standard errors for each candidate-race
-combination. Note that Goodman estimates are based on OLS and do not produce
+combination. Note that Goodman estimates come from weighted least squares and do not produce
 credible intervals or posterior samples.
 
 ## Step 3: Iterative EI (King's 2x2 method)

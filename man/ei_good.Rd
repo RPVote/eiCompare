@@ -2,9 +2,16 @@
 % Please edit documentation in R/ei_good.R
 \name{ei_good}
 \alias{ei_good}
-\title{EI iterative estimation via Goodman's Regression}
+\title{Goodman's ecological regression}
 \usage{
-ei_good(data, cand_cols, race_cols, totals_col, ci_size = 0.95)
+ei_good(
+  data,
+  cand_cols,
+  race_cols,
+  totals_col,
+  ci_size = 0.95,
+  weight_treat = c("standard", "covariate")
+)
 }
 \arguments{
 \item{data}{A data.frame() object containing precinct-level turnout data by
@@ -21,6 +28,19 @@ precinct}
 
 \item{ci_size}{The confidence interval size (default = 0.95). Set to NULL to
 omit confidence intervals from the output.}
+
+\item{weight_treat}{How the precinct totals enter the regression.
+\code{"standard"} (the default) fits weighted least squares
+(\code{lm(cand ~ race, weights = total)}), so larger precincts, whose shares
+are less noisy, count for more. The standard error of the estimate includes
+the covariance of the intercept and slope.
+\code{"covariate"} reproduces \code{ei_good()} in eiCompare 3.0.7 and earlier: an
+unweighted regression with the totals as a second predictor
+(\code{glm(cand ~ race + total)}), with the estimate taken as intercept plus
+slope and a standard error that omits their covariance. Because the
+intercept is the prediction at a total of zero, this estimate refers to a
+precinct with no voters; it is kept so that earlier results can be
+reproduced.}
 }
 \value{
 An object of class eiCompare containing Goodman's regression estimates
@@ -28,7 +48,25 @@ with point estimates, standard errors, and confidence intervals in the same
 format as \code{ei_iter()} and \code{ei_rxc()}.
 }
 \description{
-EI iterative estimation via Goodman's Regression
+Estimates each racial group's support for each candidate with Goodman's
+ecological regression (Goodman 1953). For each candidate and each group,
+the candidate's vote share in each precinct is regressed on the group's
+share of the precinct, and the group's support is the fitted value for a
+precinct made up entirely of that group (intercept plus slope). With two
+groups this is the standard two-group Goodman regression; with more groups
+each group is fit in a separate regression on its own share. Estimates
+below 0 or above 1 are set to the nearer limit, with a warning.
+}
+\examples{
+data(corona)
+cands <- c("pct_husted", "pct_spiegel", "pct_ruth", "pct_button",
+           "pct_montanez", "pct_fox")
+races <- c("pct_hisp", "pct_asian", "pct_white")
+good <- ei_good(corona, cands, races, "totvote")
+summary(good)
+# the specification of eiCompare 3.0.7 and earlier, with the totals as a predictor
+good_old <- ei_good(corona, cands, races, "totvote", weight_treat = "covariate")
+
 }
 \references{
 eiPack King et. al. (https://gking.harvard.edu/eiR/)

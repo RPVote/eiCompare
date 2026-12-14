@@ -2,6 +2,17 @@
 
 ## Bug fixes
 
+* `ei_good()` now fits Goodman's regression as weighted least squares of each
+  candidate's share on the group's share, weighted by the precinct totals
+  (`lm(cand ~ race, weights = total)`), and its standard error includes the
+  covariance of the intercept and slope. Earlier versions put the totals into
+  the regression as a second predictor (`glm(cand ~ race + total)`), so the
+  reported estimate (intercept plus slope) was the prediction for a precinct
+  with no voters. The new `weight_treat` argument selects the specification:
+  `"standard"` (the default, the new behavior) or `"covariate"` (the earlier
+  behavior, kept so that earlier results can be reproduced). Estimates from
+  `ei_good()` change unless `weight_treat = "covariate"` is set.
+
 * `ei_rxc(diagnostic = TRUE)` now seeds each chain (chain `k` uses
   `seed + k`). Previously, with `par_compute = TRUE` the parallel workers
   ignored `seed`, so diagnostic chains differed on every run. Diagnostic

@@ -1,4 +1,13 @@
-#' EI iterative estimation via Goodman's Regression
+#' Goodman's ecological regression
+#'
+#' Estimates each racial group's support for each candidate with Goodman's
+#' ecological regression (Goodman 1953). For each candidate and each group,
+#' the candidate's vote share in each precinct is regressed on the group's
+#' share of the precinct, and the group's support is the fitted value for a
+#' precinct made up entirely of that group (intercept plus slope). With two
+#' groups this is the standard two-group Goodman regression; with more groups
+#' each group is fit in a separate regression on its own share. Estimates
+#' below 0 or above 1 are set to the nearer limit, with a warning.
 #'
 #' @author Loren Collingwood <lcollingwood@@unm.edu>
 #' @author Ari Decter-Frain <agd75@@cornell.edu>
@@ -13,6 +22,18 @@
 #' precinct
 #' @param ci_size The confidence interval size (default = 0.95). Set to NULL to
 #' omit confidence intervals from the output.
+#' @param weight_treat How the precinct totals enter the regression.
+#' \code{"standard"} (the default) fits weighted least squares
+#' (\code{lm(cand ~ race, weights = total)}), so larger precincts, whose shares
+#' are less noisy, count for more. The standard error of the estimate includes
+#' the covariance of the intercept and slope.
+#' \code{"covariate"} reproduces \code{ei_good()} in eiCompare 3.0.7 and earlier: an
+#' unweighted regression with the totals as a second predictor
+#' (\code{glm(cand ~ race + total)}), with the estimate taken as intercept plus
+#' slope and a standard error that omits their covariance. Because the
+#' intercept is the prediction at a total of zero, this estimate refers to a
+#' precinct with no voters; it is kept so that earlier results can be
+#' reproduced.
 #' @return An object of class eiCompare containing Goodman's regression estimates
 #' with point estimates, standard errors, and confidence intervals in the same
 #' format as \code{ei_iter()} and \code{ei_rxc()}.
@@ -21,13 +42,28 @@
 #' L. A. Goodman. Ecological regressions and behavior of individuals. American
 #' Sociological Review, 1953.
 #'
-#' @importFrom stats formula glm coef na.omit qnorm
+#' @examples
+#' data(corona)
+#' cands <- c(
+#'   "pct_husted", "pct_spiegel", "pct_ruth", "pct_button",
+#'   "pct_montanez", "pct_fox"
+#' )
+#' races <- c("pct_hisp", "pct_asian", "pct_white")
+#' good <- ei_good(corona, cands, races, "totvote")
+#' summary(good)
+#' # the specification of eiCompare 3.0.7 and earlier, with the totals as a predictor
+#' good_old <- ei_good(corona, cands, races, "totvote", weight_treat = "covariate")
+#'
+#' @importFrom stats formula glm lm coef vcov na.omit qnorm
 #' @export
 ei_good <- function(data,
                     cand_cols,
                     race_cols,
                     totals_col,
-                    ci_size = 0.95) {
+                    ci_size = 0.95,
+                    weight_treat = c("standard", "covariate")) {
+  weight_treat <- match.arg(weight_treat)
+
   # Check for valid arguments
   check_args(data, cand_cols, race_cols, totals_col)
 
@@ -66,14 +102,23 @@ ei_good <- function(data,
     cand <- race_cand_pairs[i, "cand"]
     race <- race_cand_pairs[i, "race"]
 
-    # Get formula for Goodman's Regression
-    formula <- stats::formula(paste(cand, "~", race, "+", totals_col), sep = " ")
-
-    # Estimate linear model
-    res <- stats::glm(data = data, formula = formula)
-
-    # Compute vote pct from coefficients
-    vote_pct <- sum(stats::coef(res)[1:2])
+    if (weight_treat == "standard") {
+      # Goodman's regression: weighted least squares of the candidate's share
+      # on the group's share, weighted by precinct totals
+      formula <- stats::formula(paste(cand, "~", race))
+      res <- stats::lm(formula, data = data, weights = data[[totals_col]])
+      # group support = intercept + slope (fitted value at a group share of 1)
+      vote_pct <- sum(stats::coef(res)[1:2])
+      V <- stats::vcov(res)
+      se <- sqrt(V[1, 1] + V[2, 2] + 2 * V[1, 2])
+    } else {
+      # eiCompare 3.0.7 and earlier: unweighted, with the totals as a second predictor
+      formula <- stats::formula(paste(cand, "~", race, "+", totals_col))
+      res <- stats::glm(data = data, formula = formula)
+      vote_pct <- sum(stats::coef(res)[1:2])
+      ses <- coef(summary(res))[, 2]
+      se <- sqrt(ses[1]^2 + ses[2]^2)
+    }
 
     # Check if vote pct greater than 1 or less than 0
     if (vote_pct > 1.0) {
@@ -83,13 +128,6 @@ ei_good <- function(data,
       bounded <- bounded + 1
       vote_pct <- 0
     }
-
-    # Compute SE of summed coefficients
-    ses <- coef(summary(res))[, 2]
-
-    # SE on sum of coefficients = sqrt(SE1^2 + SE2^2 + 2COV(1,2))
-    # Omit the 2COV(1,2) term because covariance here is spurious
-    se <- sqrt(ses[1]^2 + ses[2]^2)
 
     # Store results
     vote_pcts <- append(vote_pcts, vote_pct)
