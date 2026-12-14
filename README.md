@@ -61,13 +61,14 @@ remotes::install_github('RPVote/eiCompare')
 
 ## Usage
 
-The name `eiCompare` highlights the utility of this package for comparing different ecological inference estimates. The package provides three EI methods:
+The name `eiCompare` highlights the utility of this package for comparing different ecological inference estimates. The package provides four EI methods:
 
 - **Goodman's Regression** (`ei_good()`) -- A fast, deterministic method based on ecological regression. Useful as a baseline estimate.
 - **Iterative EI** (`ei_iter()`) -- King's (1997) iterative 2x2 ecological inference method with Bayesian estimation.
 - **RxC EI** (`ei_rxc()`) -- Multinomial-Dirichlet model for simultaneous estimation across all race-candidate pairs.
+- **Fast RxC EI** (`ei_fastei()`) -- The EM algorithm of the [`fastei`](https://CRAN.R-project.org/package=fastei) package (Ubilla Pavez, Hermosilla and Thraves, 2026), which estimates all race-candidate pairs at once without MCMC, with bootstrap standard deviations. Requires `install.packages("fastei")`.
 
-All three functions return `eiCompare` class objects that work with `summary()`, `rpv_toDF()`, and visualization functions.
+All four functions return `eiCompare` class objects that work with `summary()`, `rpv_toDF()`, and visualization functions.
 
 ### Quick example
 
@@ -107,8 +108,17 @@ rxc <- ei_rxc(
   name = "RxC EI"
 )
 
+# Fast RxC EI (requires the fastei package)
+fast <- ei_fastei(
+  data = gwinnett_ei,
+  cand_cols = cands,
+  race_cols = races,
+  totals_col = "turnout",
+  name = "fastei"
+)
+
 # Compare results
-plot(iter, rxc)
+plot(iter, rxc, fast)
 ```
 
 <div style="text-align:center"><img src="inst/readme_plot.png" /></div>

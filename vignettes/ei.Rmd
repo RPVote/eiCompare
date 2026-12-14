@@ -225,9 +225,22 @@ Notice that the `name` field is used to give a name to the results object. The n
 ```
 Here we use the `eiCompare` `summary()` method to compare multiple ecological inference estimates. This is where the name `eiCompare` comes from!
 
-Finally, we can plot the results of the two methods using the eiCompare `plot()` method. This method accepts a list of `eiCompare` objects outputted by `ei_iter()` and `ei_rxc()`. It plots the point estimates and 95% credible intervals for each candidate-race pair, for however many objects are passed in. 
+We can also run RxC EI with `ei_fastei()`, which uses the Expectation-Maximization (EM) algorithm of the `fastei` package. Like `ei_rxc()`, it estimates all race-candidate pairs at once, but it does not use MCMC, so it runs in a fraction of a second. Its standard deviations come from a bootstrap over precincts. `fastei` is an optional dependency; install it with `install.packages("fastei")`.
+```{r, eval = requireNamespace("fastei", quietly = TRUE)}
+ei_results_fastei <- ei_fastei(
+  data = gwinnett_ei,
+  cand_cols = cands,
+  race_cols = races,
+  totals_col = total,
+  seed = 1,
+  name = "fastei"
+)
+summary(ei_results_fastei)
+```
+
+Finally, we can plot the results of these methods using the eiCompare `plot()` method. This method accepts a list of `eiCompare` objects outputted by `ei_iter()`, `ei_rxc()` and `ei_fastei()`. It plots the point estimates and 95% credible intervals for each candidate-race pair, for however many objects are passed in. 
 ```{r fig.height = 6, fig.width = 8, fig.align = "center"}
-# plot(ei_results_iter, ei_results_rxc)
+# plot(ei_results_iter, ei_results_rxc, ei_results_fastei)
 ```
 This plot shows the results of both ecological inference methods. The plot presents one panel for each race group. Each panel has a row for each candidate. The x-axis indicates the proportion of the each race group's vote that is estimated to have gone to each candidate in the election. Lastly, the different colored points represent results from different methods, listed in the legend below the plot. 
 
@@ -246,5 +259,6 @@ This vignette has provided a brief overview of the workflow for using `eiCompare
 - `race_cand_cors()`
 - `ei_iter()`
 - `ei_rxc()`
+- `ei_fastei()`
 - `summary()`
 - `plot()`
