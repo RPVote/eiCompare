@@ -37,10 +37,8 @@ the covariance of the intercept and slope.
 \code{"covariate"} reproduces \code{ei_good()} in eiCompare 3.0.7 and earlier: an
 unweighted regression with the totals as a second predictor
 (\code{glm(cand ~ race + total)}), with the estimate taken as intercept plus
-slope and a standard error that omits their covariance. Because the
-intercept is the prediction at a total of zero, this estimate refers to a
-precinct with no voters; it is kept so that earlier results can be
-reproduced.}
+slope and a standard error that omits their covariance. It is kept so that
+earlier results can be reproduced.}
 }
 \value{
 An object of class eiCompare containing Goodman's regression estimates
@@ -59,8 +57,10 @@ below 0 or above 1 are set to the nearer limit, with a warning.
 }
 \examples{
 data(corona)
-cands <- c("pct_husted", "pct_spiegel", "pct_ruth", "pct_button",
-           "pct_montanez", "pct_fox")
+cands <- c(
+  "pct_husted", "pct_spiegel", "pct_ruth", "pct_button",
+  "pct_montanez", "pct_fox"
+)
 races <- c("pct_hisp", "pct_asian", "pct_white")
 good <- ei_good(corona, cands, races, "totvote")
 summary(good)

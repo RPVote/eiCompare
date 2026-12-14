@@ -30,10 +30,8 @@
 #' \code{"covariate"} reproduces \code{ei_good()} in eiCompare 3.0.7 and earlier: an
 #' unweighted regression with the totals as a second predictor
 #' (\code{glm(cand ~ race + total)}), with the estimate taken as intercept plus
-#' slope and a standard error that omits their covariance. Because the
-#' intercept is the prediction at a total of zero, this estimate refers to a
-#' precinct with no voters; it is kept so that earlier results can be
-#' reproduced.
+#' slope and a standard error that omits their covariance. It is kept so that
+#' earlier results can be reproduced.
 #' @return An object of class eiCompare containing Goodman's regression estimates
 #' with point estimates, standard errors, and confidence intervals in the same
 #' format as \code{ei_iter()} and \code{ei_rxc()}.
